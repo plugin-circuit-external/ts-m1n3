@@ -1,53 +1,26 @@
 /*
   ==============================================================================
 
-    Created: 14 Dec 2017 10:16:04am
-    Author:  Stefan Remberg
-
-    Modified by keyth72
+  A rotary slider drawn from a film strip: square frames, one below the other
 
   ==============================================================================
 */
 
 #include "myLookAndFeel.h"
 
-//==============================================================================
-myLookAndFeel::myLookAndFeel()
+void myLookAndFeel::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float /*sliderPos*/,
+    float /*rotaryStartAngle*/, float /*rotaryEndAngle*/, Slider& slider)
 {
-}
+    const int frameSize = filmStrip.getWidth();
+    const int lastFrame = filmStrip.getHeight() / frameSize - 1;
+    const double position = (slider.getValue() - slider.getMinimum()) / slider.getRange().getLength();
+    const int frame = (int) std::ceil(position * lastFrame);
 
-//==============================================================================
-void myLookAndFeel::setLookAndFeel(Image inputImage)
-{
-    img = inputImage;
-}
+    // The largest square with an even side that fits, in the middle
+    const float half = jmin(width, height) * 0.5f;
+    const int side = 2 * (int) half;
+    const int left = (int) (x + width * 0.5f - half - 1.0f);
+    const int top = (int) (y + height * 0.5f - half);
 
-
-//==============================================================================
-void myLookAndFeel::drawRotarySlider(Graphics& g,
-    int x, int y, int width, int height, float sliderPos,
-    float rotaryStartAngle, float rotaryEndAngle, Slider& slider)
-{
-    const double rotation = (slider.getValue()
-        - slider.getMinimum())
-        / (slider.getMaximum()
-            - slider.getMinimum());
-
-    const int frames = img.getHeight() / img.getWidth();
-    const int frameId = (int)ceil(rotation * ((double)frames - 1.0));
-    const float radius = jmin(width / 2.0f, height / 2.0f);
-    const float centerX = x + width * 0.5f;
-    const float centerY = y + height * 0.5f;
-    const float rx = centerX - radius - 1.0f;
-    const float ry = centerY - radius;
-
-    g.drawImage(img,
-        (int)rx,
-        (int)ry,
-        2 * (int)radius,
-        2 * (int)radius,
-        0,
-        frameId*img.getWidth(),
-        img.getWidth(),
-        img.getWidth());
+    g.drawImage(filmStrip, left, top, side, side, 0, frame * frameSize, frameSize, frameSize);
 }

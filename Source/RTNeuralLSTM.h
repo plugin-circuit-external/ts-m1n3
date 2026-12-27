@@ -1,7 +1,7 @@
 #pragma once
 
-#include <RTNeural/RTNeural.h>
 #include <nlohmann/json.hpp>
+#include <RTNeural/RTNeural.h>
 
 class RT_LSTM
 {
@@ -29,6 +29,6 @@ private:
         RTNeural::LSTMLayerT<float, 3, 32>,
         RTNeural::DenseT<float, 32, 1>> model_cond2;
 
-    float inArray alignas(16)[3] = { 0.0, 0.0, 0.0 };
+    float inArray alignas(16)[4] = { 0.0, 0.0, 0.0, 0.0 }; // read as one vector of four
     //float inArray[2] = { 0.0, 0.0, 0.0 };
 };

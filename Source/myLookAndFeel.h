@@ -1,10 +1,7 @@
 /*
   ==============================================================================
 
-    Created: 14 Dec 2017 10:16:04am
-    Author:  Stefan Remberg
-
-    Modified by keyth72
+  A rotary slider drawn from a film strip: square frames, one below the other
 
   ==============================================================================
 */
@@ -16,14 +13,13 @@
 //==============================================================================
 class myLookAndFeel : public LookAndFeel_V4
 {
-
 public:
-    myLookAndFeel();
-    void setLookAndFeel(Image inputImage);
+    /** The strip to draw from. */
+    void setLookAndFeel(Image inputImage) { filmStrip = inputImage; }
+
     void drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPos,
         float rotaryStartAngle, float rotaryEndAngle, Slider& slider) override;
 
 private:
-    Image img;
-
+    Image filmStrip;
 };

@@ -1,0 +1,62 @@
+title = "TS-M1N3"
+description = "Overdrive pedal, played by a neural network"
+authors = ["Keith Bloemer (GuitarML)"]
+license = "GPL-3.0-only"
+
+[upstream]
+repository = "https://github.com/GuitarML/TS-M1N3"
+commit = "d3e8e0d1f90953464b831493bd9360ee7553a8a7"
+changes = "Built for WebAssembly, with the editor as a separate web module. The drawing of the knobs is written anew."
+
+[[component]]
+name = "RTNeural"
+license = "BSD-3-Clause"
+url = "https://github.com/jatinchowdhury18/RTNeural"
+revision = "0ffc489f"
+paths = ["modules/RTNeural/RTNeural"]
+notice = ["modules/RTNeural/LICENSE"]
+
+[[component]]
+name = "xsimd"
+license = "BSD-3-Clause"
+url = "https://github.com/xtensor-stack/xsimd"
+revision = "dbba514"
+paths = ["modules/RTNeural/modules/xsimd/include"]
+notice = ["modules/RTNeural/modules/xsimd/LICENSE"]
+
+[[component]]
+name = "chowdsp_utils"
+license = "GPL-3.0-only"
+url = "https://github.com/Chowdhury-DSP/chowdsp_utils"
+revision = "d383b885"
+copyright = ["Copyright (c) Jatin Chowdhury, Chowdhury DSP"]
+note = "only the resampling processors"
+paths = ["modules/chowdsp_utils/modules/chowdsp_dsp/Resampling"]
+notice = ["LICENSE.txt"]
+
+[[component]]
+name = "libsamplerate"
+license = "BSD-2-Clause"
+url = "https://github.com/libsndfile/libsamplerate"
+version = "0.2.2"
+revision = "4909e679"
+paths = ["modules/libsamplerate"]
+notice = ["modules/libsamplerate/COPYING"]
+
+[[component]]
+name = "JSON for Modern C++"
+license = "MIT"
+url = "https://github.com/nlohmann/json"
+revision = "7440786b"
+paths = ["modules/json/include"]
+notice = ["modules/json/LICENSE.MIT"]
+
+[[component]]
+name = "TS-M1N3's pictures"
+kind = "artwork"
+license = "GPL-3.0-only"
+url = "https://github.com/GuitarML/TS-M1N3"
+copyright = ["GuitarML"]
+note = "the pedal, knobs, foot switch and light, published by the author as part of the plugin"
+paths = ["resources"]
+notice = ["LICENSE.txt"]

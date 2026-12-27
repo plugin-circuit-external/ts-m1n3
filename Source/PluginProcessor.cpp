@@ -9,7 +9,9 @@
 */
 
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
+#if ! TSM1N3_HEADLESS // the plugin without its editor
+ #include "PluginEditor.h"
+#endif
 #include <iostream>
 #include <fstream>
 
@@ -210,12 +212,20 @@ void TSM1N3AudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&
 //==============================================================================
 bool TSM1N3AudioProcessor::hasEditor() const
 {
+   #if TSM1N3_HEADLESS
+    return false;
+   #else
     return true; // (change this to false if you choose to not supply an editor)
+   #endif
 }
 
 AudioProcessorEditor* TSM1N3AudioProcessor::createEditor()
 {
+   #if TSM1N3_HEADLESS
+    return nullptr;
+   #else
     return new TSM1N3AudioProcessorEditor (*this);
+   #endif
 }
 
 //==============================================================================
@@ -242,10 +252,20 @@ void TSM1N3AudioProcessor::setStateInformation (const void* data, int sizeInByte
     {
         if (xmlState->hasTagName (treeState.state.getType()))
         {
+            // A value that is no number would stay in the filters: such a parameter gets its default
+            for (auto* parameter = xmlState->getFirstChildElement(); parameter != nullptr;)
+            {
+                auto* next = parameter->getNextElement();
+                if (! std::isfinite ((float) parameter->getDoubleAttribute ("value")))
+                    xmlState->removeChildElement (parameter, true);
+                parameter = next;
+            }
             treeState.replaceState (juce::ValueTree::fromXml (*xmlState));
             fw_state = xmlState->getBoolAttribute ("fw_state");
+           #if ! TSM1N3_HEADLESS
             if (auto* editor = dynamic_cast<TSM1N3AudioProcessorEditor*> (getActiveEditor()))
                 editor->resetImages();
+           #endif
         }
     }
 }
