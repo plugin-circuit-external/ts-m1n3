@@ -127,6 +127,22 @@ void TSM1N3AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
     //dcBlocker.coefficients = dsp::IIR::Coefficients<float>::makeHighPass(sampleRate, 35.0f);
     //dsp::ProcessSpec spec{ sampleRate, static_cast<uint32> (samplesPerBlock), 2 };
     //dcBlocker.prepare(spec);
+
+    reset();
+    setLatencySamples(resampler.getLatencySamples());
+}
+
+void TSM1N3AudioProcessor::reset()
+{
+    // Not at once: a model may be on its way in from the message thread
+    needsReset = true;
+}
+
+void TSM1N3AudioProcessor::clearAll()
+{
+    LSTM.reset();
+    LSTM2.reset();
+    resampler.reset();
 }
 
 void TSM1N3AudioProcessor::releaseResources()
@@ -164,12 +180,26 @@ void TSM1N3AudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&
 {
     ScopedNoDenormals noDenormals;
 
+    if (needsReset.exchange(false))
+        clearAll();
+
     // Setup Audio Data
     const int numSamples = buffer.getNumSamples();
+
+    // What is no number becomes 0, and more than +40 dBFS is no signal either: it would ring for seconds
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+    {
+        auto* input = buffer.getWritePointer(ch);
+        for (int i = 0; i < numSamples; ++i)
+            input[i] = std::isfinite(input[i]) ? jlimit(-100.0f, 100.0f, input[i]) : 0.0f;
+    }
 
     auto driveValue = static_cast<float> (driveParam->load());
     auto toneValue = static_cast<float> (toneParam->load());
     auto masterValue = static_cast<float> (masterParam->load());
+
+    dsp::AudioBlock<float> block(buffer);
+    resampler.keepInput(block);
 
     // Amp =============================================================================
     if (fw_state == 1) {
@@ -177,7 +207,6 @@ void TSM1N3AudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&
         buffer.applyGain(3.0);
 		
         // resample to target sample rate
-        dsp::AudioBlock<float> block(buffer);
         //auto block = dsp::AudioBlock<float>(buffer.getArrayOfWritePointers(), 1, numSamples);
         auto block48k = resampler.processIn(block);
 
@@ -206,6 +235,19 @@ void TSM1N3AudioProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&
             buffer.applyGainRamp(0, (int) buffer.getNumSamples(), previousMasterValue, masterValue);
             previousMasterValue = masterValue;
         }
+    }
+    else {
+        resampler.bypass(block);
+    }
+
+    // An output that is no number would stay in the filters and networks for good
+    float sum = 0.0f;
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+        for (int i = 0; i < numSamples; ++i)
+            sum += std::abs(buffer.getSample(ch, i));
+    if (! std::isfinite(sum)) {
+        buffer.clear();
+        clearAll();
     }
 }
 

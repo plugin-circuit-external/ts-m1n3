@@ -10,6 +10,7 @@
 
 #include <nlohmann/json.hpp>
 #include "RTNeuralLSTM.h"
+#include "Resampler.h"
 
 #pragma once
 
@@ -34,6 +35,9 @@ public:
     //==============================================================================
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
+    void reset() override;
+    void clearAll();
+    std::atomic<bool> needsReset { false };
 
    #ifndef JucePlugin_PreferredChannelConfigurations
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
@@ -98,7 +102,7 @@ private:
 
     float previousMasterValue = 0.5;
 
-    chowdsp::ResampledProcess<chowdsp::ResamplingTypes::SRCResampler<>> resampler;
+    Resampler resampler;
 
     //dsp::IIR::Filter<float> dcBlocker;  // Unused for TS-M1N3 plugin, leaving commented as template for future plugins
 

@@ -6,7 +6,7 @@ license = "GPL-3.0-only"
 [upstream]
 repository = "https://github.com/GuitarML/TS-M1N3"
 commit = "d3e8e0d1f90953464b831493bd9360ee7553a8a7"
-changes = "Built for WebAssembly, with the editor as a separate web module. The drawing of the knobs is written anew."
+changes = "Built for WebAssembly, with the editor as a separate web module. Blocks no longer drop out at 88.2 kHz and more. The drawing of the knobs is written anew."
 
 [[component]]
 name = "RTNeural"
@@ -23,16 +23,6 @@ url = "https://github.com/xtensor-stack/xsimd"
 revision = "dbba514"
 paths = ["modules/RTNeural/modules/xsimd/include"]
 notice = ["modules/RTNeural/modules/xsimd/LICENSE"]
-
-[[component]]
-name = "chowdsp_utils"
-license = "GPL-3.0-only"
-url = "https://github.com/Chowdhury-DSP/chowdsp_utils"
-revision = "d383b885"
-copyright = ["Copyright (c) Jatin Chowdhury, Chowdhury DSP"]
-note = "only the resampling processors"
-paths = ["modules/chowdsp_utils/modules/chowdsp_dsp/Resampling"]
-notice = ["LICENSE.txt"]
 
 [[component]]
 name = "libsamplerate"

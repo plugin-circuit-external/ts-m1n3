@@ -18,5 +18,5 @@ jobs:
     uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
     with:
       name: ts-m1n3
-      submodules: modules/RTNeural modules/RTNeural//modules/xsimd modules/chowdsp_utils modules/json modules/libsamplerate
+      submodules: modules/RTNeural modules/RTNeural//modules/xsimd modules/json modules/libsamplerate
       release: ${{ inputs.release == true }}

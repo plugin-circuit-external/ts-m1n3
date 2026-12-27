@@ -55,6 +55,9 @@ void RT_LSTM::reset()
 
 void RT_LSTM::process(const float* inData, float param1, float param2, float* outData, int numSamples)
 {
+    if (numSamples == 0) // no step to share out among them
+        return;
+
     // Check for parameter changes for smoothing calculations
     if (param1 != previousParam1) {
         steppedValue1 = (param1 - previousParam1) / numSamples;
